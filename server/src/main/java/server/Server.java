@@ -48,6 +48,13 @@ public class Server {
             javalin.post("/game", gameHandler::createGame);
             javalin.get("/game", gameHandler::listGames);
             javalin.put("/game", gameHandler::joinGame);
+
+            GameplayHandler gameplay = new GameplayHandler(new GameplayService(authDAO, gameDAO));
+            javalin.ws("/ws", ws -> {
+                ws.onMessage(gameplay::message);
+                ws.onClose(ctx -> gameplay.disconnect(ctx.session));
+                ws.onError(ctx -> gameplay.disconnect(ctx.session));
+            });
         } catch(DataAccessException ex) {
             throw new RuntimeException("database setup error", ex);
         }
