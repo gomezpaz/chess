@@ -14,6 +14,7 @@ public class ChessGame {
 
     private TeamColor teamTurn;
     private ChessBoard board;
+    private boolean gameOver;
 
     public ChessGame() {
         // White starts
@@ -26,6 +27,7 @@ public class ChessGame {
     public ChessGame(ChessGame game) {
         teamTurn = game.teamTurn;
         board = new ChessBoard(game.board);
+        gameOver = game.gameOver;
     }
 
     /**
@@ -85,7 +87,7 @@ public class ChessGame {
         // promotion piece
         ChessPiece.PieceType promotionPiece = move.getPromotionPiece();
         if (promotionPiece != null) {
-            board.addPiece(endPosition, new ChessPiece(teamTurn, promotionPiece));
+            board.addPiece(endPosition, new ChessPiece(piece.getTeamColor(), promotionPiece));
         }
         teamTurn = teamTurn == TeamColor.WHITE ? TeamColor.BLACK : TeamColor.WHITE;
     }
@@ -141,19 +143,21 @@ public class ChessGame {
      * @return True if the specified team is in checkmate
      */
     public boolean isInCheckmate(TeamColor teamColor) {
-        Collection<ChessPosition> positions = board.getPositions(teamColor);
-        for (ChessPosition position : positions) {
-            ChessPiece piece = board.getPiece(position);
-            if (piece == null) { continue; }
-            Collection<ChessMove> moves = piece.pieceMoves(board, position);
-            for (ChessMove move : moves) {
-                ChessGame potentialGame = new ChessGame(this);
-                potentialGame.overrideMove(move);
-                if (!potentialGame.isInCheck(teamColor)) { return false; }
-            }
-        }
-        return true;
+        return isInCheck(teamColor) && !hasLegalMove(teamColor);
     }
+
+    private boolean hasLegalMove(TeamColor teamColor) {
+        for (ChessPosition position : board.getPositions(teamColor)) {
+            Collection<ChessMove> moves = validMoves(position);
+            if (moves != null && !moves.isEmpty()) { return true; }
+        }
+        return false;
+    }
+
+    public boolean isGameOver() { return gameOver; }
+
+    public void setGameOver(boolean gameOver) { this.gameOver = gameOver; }
+
 
     /**
      * Determines if the given team is in stalemate, which here is defined as having
@@ -163,8 +167,7 @@ public class ChessGame {
      * @return True if the specified team is in stalemate, otherwise false
      */
     public boolean isInStalemate(TeamColor teamColor) {
-        if (isInCheck(teamColor)) { return false; }
-        return isInCheckmate(teamColor);
+        return !isInCheck(teamColor) && !hasLegalMove(teamColor);
     }
 
     /**
@@ -193,11 +196,11 @@ public class ChessGame {
         if (!(o instanceof ChessGame chessGame)) {
             return false;
         }
-        return getTeamTurn() == chessGame.getTeamTurn() && Objects.equals(getBoard(), chessGame.getBoard());
+        return isGameOver() == chessGame.isGameOver() && getTeamTurn() == chessGame.getTeamTurn() && Objects.equals(getBoard(), chessGame.getBoard());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(getTeamTurn(), getBoard());
+        return Objects.hash(getTeamTurn(), getBoard(), isGameOver());
     }
 }
