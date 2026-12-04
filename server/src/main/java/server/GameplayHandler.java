@@ -32,6 +32,7 @@ public class GameplayHandler {
                 case CONNECT -> connect(ctx.session, game, username);
                 case LEAVE -> leave(ctx.session, game.gameID(), username);
                 case MAKE_MOVE -> move(ctx, game.gameID(), username);
+                case RESIGN -> resign(game.gameID(), username);
                 default -> throw new DataAccessException("no implementation for this command yet");
             }
         } catch (Exception e) {
@@ -64,5 +65,10 @@ public class GameplayHandler {
         connections.broadcast(gameID, null, new LoadGameMessage(game.game()));
         connections.broadcast(gameID, ctx.session,
                 new NotificationMessage(username + " moved " + command.getMove()));
+    }
+
+    private void resign(int gameID, String username) throws DataAccessException {
+        service.resign(username, gameID);
+        connections.broadcast(gameID, null, new NotificationMessage(username + " resigned"));
     }
 }

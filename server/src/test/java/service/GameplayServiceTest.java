@@ -1,6 +1,7 @@
 package service;
 
 import chess.*;
+import com.google.gson.Gson;
 import dataaccess.*;
 import model.*;
 import org.junit.jupiter.api.Assertions;
@@ -58,5 +59,23 @@ public class GameplayServiceTest {
         Assertions.assertEquals(ChessGame.TeamColor.BLACK, game.getTeamTurn());
         Assertions.assertNull(game.getBoard().getPiece(new ChessPosition(2, 5)));
         Assertions.assertNotNull(game.getBoard().getPiece(new ChessPosition(4, 5)));
+    }
+
+    @Test
+    @DisplayName("Resign Game Success")
+    public void resignGameSuccessful() throws DataAccessException {
+        gameplayService.resign("santi", id);
+        Gson serializer = new Gson();
+        ChessGame saved = serializer.fromJson(serializer.toJson(gameDAO.getGame(id).game()), ChessGame.class);
+        gameDAO.updateGame(new GameData(id, "santi", "u", "a", saved));
+        Assertions.assertTrue(saved.isGameOver());
+        Assertions.assertThrows(DataAccessException.class, () -> gameplayService.makeMove("santi", id, pawnMove()));
+        Assertions.assertThrows(DataAccessException.class, () -> gameplayService.resign("u", id));
+    }
+
+    @Test
+    @DisplayName("Resign Observer")
+    public void resignObserver() {
+        Assertions.assertThrows(DataAccessException.class, () -> gameplayService.resign("s", id));
     }
 }

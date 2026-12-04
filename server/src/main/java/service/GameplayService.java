@@ -67,4 +67,14 @@ public class GameplayService {
             throw new DataAccessException("Game is over");
         }
     }
+
+    public void resign(String username, Integer gameID) throws DataAccessException {
+        GameData data = getGame(gameID);
+        requireActive(data);
+        if (color(data, username) == null) { throw new DataAccessException("Observers cannot resign"); }
+        ChessGame game = new ChessGame(data.game());
+        game.setGameOver(true);
+        gameDAO.updateGame(new GameData(data.gameID(), data.whiteUsername(),
+                data.blackUsername(), data.gameName(), game));
+    }
 }

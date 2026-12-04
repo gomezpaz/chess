@@ -13,6 +13,7 @@ public class GameplayClient implements NotificationHandler {
     private final WebSocketCommunicator connection;
     private ChessGame game;
     private boolean left;
+    private boolean confirmingResign;
 
     public GameplayClient(int port, String authToken, int gameID, ChessGame.TeamColor color) {
         this.color = color;
@@ -28,6 +29,15 @@ public class GameplayClient implements NotificationHandler {
     }
 
     public String eval(String cmd, String... params) {
+        if (confirmingResign) {
+            confirmingResign = false;
+            if (cmd.equals("yes") && params.length == 0) {
+                connection.send(new UserGameCommand(UserGameCommand.CommandType.RESIGN, authToken, gameID));
+                return "Resignation requested";
+            }
+            return "Resignation canceled";
+        }
+        if (cmd.equals("resign")) { return resign(params); }
         if (cmd.equals("move")) { return move(params); }
         if (cmd.equals("leave")) { return leave(params); }
         if (cmd.equals("quit")) {
@@ -58,7 +68,7 @@ public class GameplayClient implements NotificationHandler {
     }
 
     public String help() {
-        return "Gameplay commands: help, move from to, leave, quit";
+        return "Gameplay commands: help, move from to, resign, leave, quit";
     }
 
     private String leave(String... params) {
@@ -88,5 +98,12 @@ public class GameplayClient implements NotificationHandler {
     private ChessPosition position(String text) {
         if (!text.matches("[a-hA-H][1-8]")) { throw new IllegalArgumentException("Use a square such as e2"); }
         return new ChessPosition(text.charAt(1) - '0', Character.toLowerCase(text.charAt(0)) - 'a' + 1);
+    }
+
+    private String resign(String... params) {
+        if (params.length != 0) { return "Expected: resign"; }
+        if (color == null) { return "Observers cannot resign"; }
+        confirmingResign = true;
+        return "Resign this game? Type yes to confirm or no to cancel";
     }
 }
