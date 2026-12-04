@@ -30,4 +30,10 @@ public class GameplayService {
         return null;
     }
 
+    public void leave(String username, Integer gameID) throws DataAccessException {
+        GameData data = getGame(gameID);
+        String white = username.equals(data.whiteUsername()) ? null : data.whiteUsername();
+        String black = username.equals(data.blackUsername()) ? null : data.blackUsername();
+        gameDAO.updateGame(new GameData(data.gameID(), white, black, data.gameName(), data.game()));
+    }
 }

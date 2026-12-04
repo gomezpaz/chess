@@ -24,8 +24,13 @@ public class GameplayHandler {
             }
             String username = service.username(command.getAuthToken());
             GameData game = service.getGame(command.getGameID());
+            if (command.getCommandType() != UserGameCommand.CommandType.CONNECT
+                    && !connections.contains(ctx.session, game.gameID(), username)) {
+                throw new DataAccessException("Connect to this game first");
+            }
             switch (command.getCommandType()) {
                 case CONNECT -> connect(ctx.session, game, username);
+                case LEAVE -> leave(ctx.session, game.gameID(), username);
                 default -> throw new DataAccessException("Command not implemented yet");
             }
         } catch (Exception e) {
@@ -44,5 +49,12 @@ public class GameplayHandler {
                 new NotificationMessage(username + " joined as " + role));
     }
 
+
     public synchronized void disconnect(Session session) { connections.remove(session); }
+
+    private void leave(Session session, int gameID, String username) throws DataAccessException {
+        service.leave(username, gameID);
+        connections.remove(session);
+        connections.broadcast(gameID, null, new NotificationMessage(username + " left the game"));
+    }
 }

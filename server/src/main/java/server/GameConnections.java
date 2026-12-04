@@ -34,4 +34,9 @@ public class GameConnections {
 
     private record PlayerConnection(int gameID, String username) {
     }
+
+    public boolean contains(Session session, int gameID, String username) {
+        PlayerConnection player = connections.get(session);
+        return player != null && player.gameID() == gameID && player.username().equals(username);
+    }
 }

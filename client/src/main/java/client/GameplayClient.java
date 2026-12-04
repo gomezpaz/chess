@@ -3,18 +3,20 @@ package client;
 import chess.*;
 import ui.BoardRenderer;
 import websocket.messages.*;
-import websocket.commands.*;
-
-// Chess-specific adaptation of the course Pet Shop callback pattern.
+import websocket.commands.UserGameCommand;
 public class GameplayClient implements NotificationHandler {
     private final BoardRenderer board = new BoardRenderer();
     private final ChessGame.TeamColor color;
+    private final String authToken;
+    private final int gameID;
     private final WebSocketCommunicator connection;
     private ChessGame game;
     private boolean left;
 
     public GameplayClient(int port, String authToken, int gameID, ChessGame.TeamColor color) {
         this.color = color;
+        this.authToken = authToken;
+        this.gameID = gameID;
         connection = new WebSocketCommunicator(port, this);
         try {
             connection.send(new UserGameCommand(UserGameCommand.CommandType.CONNECT, authToken, gameID));
@@ -24,7 +26,9 @@ public class GameplayClient implements NotificationHandler {
         }
     }
 
+
     public String eval(String cmd, String... params) {
+        if (cmd.equals("leave")) { return leave(params); }
         if (cmd.equals("quit")) {
             close();
             return "quit";
@@ -53,7 +57,22 @@ public class GameplayClient implements NotificationHandler {
         connection.close();
     }
 
+
     public String help() {
-        return "Gameplay commands: help, quit";
+        return "Gameplay commands: help, leave, quit";
     }
+
+    private String leave(String... params) {
+        if (params.length != 0) { return "Expected: leave"; }
+        try {
+            connection.send(new UserGameCommand(UserGameCommand.CommandType.LEAVE, authToken, gameID));
+        } catch (ResponseException e) {
+            close();
+            return "Conection lost. You left local gameplay, your server slot may still be occupied";
+        }
+        close();
+        return "Left game";
+    }
+
+    public synchronized boolean hasLeft() { return left; }
 }

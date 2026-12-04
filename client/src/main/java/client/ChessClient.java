@@ -54,7 +54,12 @@ public class ChessClient {
         String[] params = Arrays.copyOfRange(tokens, 1, tokens.length);
         if (cmd.isBlank()) { return help(); }
         if (state == State.PLAYING) {
-            return gameplay.eval(cmd, params);
+            String result = gameplay.eval(cmd, params);
+            if (gameplay.hasLeft()) {
+                state = State.SIGNEDIN;
+                games.clear();
+            }
+            return result;
         }
         if (state == State.SIGNEDOUT) {
             return switch (cmd) {
