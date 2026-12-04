@@ -36,4 +36,35 @@ public class GameplayService {
         String black = username.equals(data.blackUsername()) ? null : data.blackUsername();
         gameDAO.updateGame(new GameData(data.gameID(), white, black, data.gameName(), data.game()));
     }
+
+    public GameData makeMove(String username, Integer gameID, ChessMove move)
+            throws DataAccessException, InvalidMoveException {
+        GameData data = getGame(gameID);
+        requireActive(data);
+        ChessGame.TeamColor color = color(data, username);
+        if (color == null) { throw new DataAccessException("Observers cannot move"); }
+        if (color != data.game().getTeamTurn()) { throw new DataAccessException("Not your turn"); }
+        if (move == null || move.getStartPosition() == null || move.getEndPosition() == null) {
+            throw new DataAccessException("Choose a start and end square");
+        }
+        if (!move.getStartPosition().isValid() || !move.getEndPosition().isValid()) {
+            throw new DataAccessException("Square must be on the board");
+        }
+        ChessGame game = new ChessGame(data.game());
+        game.makeMove(move);
+        ChessGame.TeamColor next = game.getTeamTurn();
+        game.setGameOver(game.isInCheckmate(next) || game.isInStalemate(next));
+        GameData updated = new GameData(data.gameID(), data.whiteUsername(),
+                data.blackUsername(), data.gameName(), game);
+        gameDAO.updateGame(updated);
+        return updated;
+    }
+
+    private void requireActive(GameData data) throws DataAccessException {
+        ChessGame game = data.game();
+        ChessGame.TeamColor turn = game.getTeamTurn();
+        if (game.isGameOver() || game.isInCheckmate(turn) || game.isInStalemate(turn)) {
+            throw new DataAccessException("Game is over");
+        }
+    }
 }

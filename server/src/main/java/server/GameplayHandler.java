@@ -31,7 +31,8 @@ public class GameplayHandler {
             switch (command.getCommandType()) {
                 case CONNECT -> connect(ctx.session, game, username);
                 case LEAVE -> leave(ctx.session, game.gameID(), username);
-                default -> throw new DataAccessException("Command not implemented yet");
+                case MAKE_MOVE -> move(ctx, game.gameID(), username);
+                default -> throw new DataAccessException("no implementation for this command yet");
             }
         } catch (Exception e) {
             String message = e.getMessage();
@@ -49,12 +50,19 @@ public class GameplayHandler {
                 new NotificationMessage(username + " joined as " + role));
     }
 
-
     public synchronized void disconnect(Session session) { connections.remove(session); }
 
     private void leave(Session session, int gameID, String username) throws DataAccessException {
         service.leave(username, gameID);
         connections.remove(session);
         connections.broadcast(gameID, null, new NotificationMessage(username + " left the game"));
+    }
+
+    private void move(WsMessageContext ctx, int gameID, String username) throws Exception {
+        MakeMoveCommand command = serializer.fromJson(ctx.message(), MakeMoveCommand.class);
+        GameData game = service.makeMove(username, gameID, command.getMove());
+        connections.broadcast(gameID, null, new LoadGameMessage(game.game()));
+        connections.broadcast(gameID, ctx.session,
+                new NotificationMessage(username + " moved " + command.getMove()));
     }
 }

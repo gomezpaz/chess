@@ -36,4 +36,27 @@ public class GameplayServiceTest {
         Assertions.assertEquals("u", game.blackUsername());
         Assertions.assertFalse(game.game().isGameOver());
     }
+
+    private ChessMove pawnMove() {
+        return new ChessMove(new ChessPosition(2, 5), new ChessPosition(4, 5), null);
+    }
+
+    @Test
+    @DisplayName("Move Wrong Player")
+    public void moveWrongPlayer() throws DataAccessException {
+        ChessGame before = new ChessGame(gameDAO.getGame(id).game());
+        Assertions.assertThrows(DataAccessException.class, () -> gameplayService.makeMove("u", id, pawnMove()));
+        Assertions.assertThrows(DataAccessException.class, () -> gameplayService.makeMove("s", id, pawnMove()));
+        Assertions.assertEquals(before, gameDAO.getGame(id).game());
+    }
+
+    @Test
+    @DisplayName("Move Successful")
+    public void moveSuccessful() throws DataAccessException, InvalidMoveException {
+        gameplayService.makeMove("santi", id, pawnMove());
+        ChessGame game = gameDAO.getGame(id).game();
+        Assertions.assertEquals(ChessGame.TeamColor.BLACK, game.getTeamTurn());
+        Assertions.assertNull(game.getBoard().getPiece(new ChessPosition(2, 5)));
+        Assertions.assertNotNull(game.getBoard().getPiece(new ChessPosition(4, 5)));
+    }
 }
