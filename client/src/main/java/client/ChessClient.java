@@ -8,16 +8,19 @@ import java.util.List;
 
 import java.util.Arrays;
 import java.util.Scanner;
-import ui.BoardRenderer;
+
 
 public class ChessClient {
     private final ServerFacade server;
-    private final BoardRenderer board = new BoardRenderer();
+    private final int port;
+    private GameplayClient gameplay;
+    private String username;
     private State state = State.SIGNEDOUT;
     private String authToken;
     private List<GameData> games = new ArrayList<>();
 
     public ChessClient(int port) {
+        this.port = port;
         server = new ServerFacade(port);
     }
 
@@ -41,11 +44,18 @@ public class ChessClient {
         }
     }
 
+    public void close() {
+        if (gameplay != null) { gameplay.close(); }
+    }
+
     public String eval(String input) {
         String[] tokens = input.trim().split("\\s+");
         String cmd = tokens[0].toLowerCase();
         String[] params = Arrays.copyOfRange(tokens, 1, tokens.length);
         if (cmd.isBlank()) { return help(); }
+        if (state == State.PLAYING) {
+            return gameplay.eval(cmd, params);
+        }
         if (state == State.SIGNEDOUT) {
             return switch (cmd) {
                 case "help" -> params.length == 0 ? help() : "Expected: help";
@@ -70,6 +80,7 @@ public class ChessClient {
         if (params.length != 3) { return "Expected: register <username> <password> <email>"; }
         AuthData auth = server.register(params[0], params[1], params[2]);
         authToken = auth.authToken();
+        username = auth.username();
         state = State.SIGNEDIN;
         return "Registered as " + auth.username();
     }
@@ -78,6 +89,7 @@ public class ChessClient {
         if (params.length != 2) { return "Expected: login <username> <password>"; }
         AuthData auth = server.login(params[0], params[1]);
         authToken = auth.authToken();
+        username = auth.username();
         state = State.SIGNEDIN;
         return "Logged in as " + auth.username();
     }
@@ -133,22 +145,36 @@ public class ChessClient {
 
     public String playGame(String... params) {
         if (params.length != 2) { return "Expected: play <number> <WHITE|BLACK>"; }
-        if (!params[1].equalsIgnoreCase("WHITE") && !params[1].equalsIgnoreCase("BLACK")) { return "Color must be WHITE or BLACK"; }
+        if (!params[1].equalsIgnoreCase("WHITE") && !params[1].equalsIgnoreCase("BLACK")) {
+            return "Color must be WHITE or BLACK";
+        }
         ChessGame.TeamColor color = ChessGame.TeamColor.valueOf(params[1].toUpperCase());
-        GameData game = getGame(params[0]);
-        server.joinGame(authToken, color, game.gameID());
-        board.draw(new ChessGame().getBoard(), color == ChessGame.TeamColor.WHITE);
-        return "Joined game " + game.gameName() + " as " + color;
+        GameData selected = getGame(params[0]);
+        GameData current = null;
+        for (GameData game : server.listGames(authToken)) {
+            if (game.gameID() == selected.gameID()) {
+                current = game;
+                break;
+            }
+        }
+        if (current == null) { throw new IllegalArgumentException("Game not found"); }
+        String player = color == ChessGame.TeamColor.WHITE ? current.whiteUsername() : current.blackUsername();
+        if (!username.equals(player)) { server.joinGame(authToken, color, current.gameID()); }
+        gameplay = new GameplayClient(port, authToken, current.gameID(), color);
+        state = State.PLAYING;
+        return "Joined game " + current.gameName() + " as " + color + "\n" + help();
     }
 
     public String observeGame(String... params) {
         if (params.length != 1) { return "Expected: observe <number>"; }
         GameData game = getGame(params[0]);
-        board.draw(new ChessGame().getBoard(), true);
-        return "Observing game " + game.gameName();
+        gameplay = new GameplayClient(port, authToken, game.gameID(), null);
+        state = State.PLAYING;
+        return "Observing game " + game.gameName() + "\n" + help();
     }
 
     public String help() {
+        if (state == State.PLAYING) { return gameplay.help(); }
         if (state == State.SIGNEDOUT) {
             return """
                     Available commands:
