@@ -78,4 +78,17 @@ public class GameplayServiceTest {
     public void resignObserver() {
         Assertions.assertThrows(DataAccessException.class, () -> gameplayService.resign("s", id));
     }
+
+    @Test
+    @DisplayName("Checkmate Ends the Game")
+    public void checkmateEndsGame() throws DataAccessException, InvalidMoveException {
+        gameplayService.makeMove("santi", id, new ChessMove(new ChessPosition(2, 6), new ChessPosition(3, 6), null));
+        gameplayService.makeMove("u", id, new ChessMove(new ChessPosition(7, 5), new ChessPosition(5, 5), null));
+        gameplayService.makeMove("santi", id, new ChessMove(new ChessPosition(2, 7), new ChessPosition(4, 7), null));
+        GameData result = gameplayService.makeMove("u", id,
+                new ChessMove(new ChessPosition(8, 4), new ChessPosition(4, 8), null));
+        Assertions.assertTrue(result.game().isGameOver());
+        Assertions.assertEquals("santi is in checkmate", gameplayService.status(result));
+        Assertions.assertThrows(DataAccessException.class, () -> gameplayService.makeMove("santi", id, pawnMove()));
+    }
 }

@@ -62,9 +62,11 @@ public class GameplayHandler {
     private void move(WsMessageContext ctx, int gameID, String username) throws Exception {
         MakeMoveCommand command = serializer.fromJson(ctx.message(), MakeMoveCommand.class);
         GameData game = service.makeMove(username, gameID, command.getMove());
+        String status = service.status(game);
         connections.broadcast(gameID, null, new LoadGameMessage(game.game()));
         connections.broadcast(gameID, ctx.session,
                 new NotificationMessage(username + " moved " + command.getMove()));
+        if (status != null) { connections.broadcast(gameID, null, new NotificationMessage(status)); }
     }
 
     private void resign(int gameID, String username) throws DataAccessException {

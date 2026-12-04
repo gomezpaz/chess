@@ -77,4 +77,15 @@ public class GameplayService {
         gameDAO.updateGame(new GameData(data.gameID(), data.whiteUsername(),
                 data.blackUsername(), data.gameName(), game));
     }
+
+    public String status(GameData data) {
+        ChessGame game = data.game();
+        ChessGame.TeamColor turn = game.getTeamTurn();
+        String username = turn == ChessGame.TeamColor.WHITE ? data.whiteUsername() : data.blackUsername();
+        String player = username == null ? turn.toString() : username;
+        if (game.isInCheckmate(turn)) { return player + " is in checkmate"; }
+        if (game.isInStalemate(turn)) { return "Game ended in stalemate"; }
+        if (game.isInCheck(turn)) { return player + " is in check"; }
+        return null;
+    }
 }
