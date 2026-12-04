@@ -5,17 +5,23 @@ import chess.ChessGame;
 import chess.ChessPiece;
 import chess.ChessPosition;
 
+import java.util.Set;
+
 import static ui.EscapeSequences.*;
 
 public class BoardRenderer {
     public void draw(ChessBoard board, boolean whiteAtBottom) {
+        draw(board, whiteAtBottom, Set.of());
+    }
+
+    public void draw(ChessBoard board, boolean whiteAtBottom, Set<ChessPosition> highlights) {
         printColumns(whiteAtBottom);
         for (int i = 0; i < 8; i++) {
             int row = whiteAtBottom ? 8 - i : i + 1;
             System.out.print(" " + row + " ");
             for (int j = 0; j < 8; j++) {
                 int col = whiteAtBottom ? j + 1 : 8 - j;
-                printSquare(board, row, col);
+                printSquare(board, row, col, highlights);
             }
             System.out.println(RESET_BG_COLOR + RESET_TEXT_COLOR + " " + row);
         }
@@ -31,9 +37,11 @@ public class BoardRenderer {
         System.out.println();
     }
 
-    private void printSquare(ChessBoard board, int row, int col) {
+    private void printSquare(ChessBoard board, int row, int col, Set<ChessPosition> highlights) {
         boolean dark = (row + col) % 2 == 0;
-        System.out.print(dark ? SET_BG_COLOR_DARK_GREY : SET_BG_COLOR_LIGHT_GREY);
+        String background = dark ? SET_BG_COLOR_DARK_GREY : SET_BG_COLOR_LIGHT_GREY;
+        if (highlights.contains(new ChessPosition(row, col))) { background = SET_BG_COLOR_GREEN; }
+        System.out.print(background);
         ChessPiece piece = board.getPiece(new ChessPosition(row, col));
         if (piece == null) {
             System.out.print(EMPTY);

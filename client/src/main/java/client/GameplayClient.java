@@ -4,6 +4,9 @@ import chess.*;
 import ui.BoardRenderer;
 import websocket.messages.*;
 import websocket.commands.*;
+import java.util.Collection;
+import java.util.HashSet;
+import java.util.Set;
 
 public class GameplayClient implements NotificationHandler {
     private final BoardRenderer board = new BoardRenderer();
@@ -37,6 +40,8 @@ public class GameplayClient implements NotificationHandler {
             }
             return "Resignation canceled";
         }
+        if (cmd.equals("redraw")) { return redraw(params); }
+        if (cmd.equals("highlight")) { return highlight(params); }
         if (cmd.equals("resign")) { return resign(params); }
         if (cmd.equals("move")) { return move(params); }
         if (cmd.equals("leave")) { return leave(params); }
@@ -68,7 +73,7 @@ public class GameplayClient implements NotificationHandler {
     }
 
     public String help() {
-        return "Gameplay commands: help, move from to, resign, leave, quit";
+        return "Gameplay commands: help, redraw, highlight square, move from to, resign, leave, quit";
     }
 
     private String leave(String... params) {
@@ -105,5 +110,25 @@ public class GameplayClient implements NotificationHandler {
         if (color == null) { return "Observers cannot resign"; }
         confirmingResign = true;
         return "Resign this game? Type yes to confirm or no to cancel";
+    }
+
+    private synchronized String redraw(String... params) {
+        if (params.length != 0) { return "Expected: redraw"; }
+        if (game == null) { return "Board is still loading. Try again in a moment"; }
+        board.draw(game.getBoard(), color != ChessGame.TeamColor.BLACK);
+        return "";
+    }
+
+    private synchronized String highlight(String... params) {
+        if (params.length != 1) { return "Expected: highlight square"; }
+        if (game == null) { return "Board is still loading. Try again in a moment"; }
+        ChessPosition position = position(params[0]);
+        Set<ChessPosition> highlights = new HashSet<>();
+        Collection<ChessMove> moves = game.validMoves(position);
+        if (moves == null) { return "No piece on that square"; }
+        highlights.add(position);
+        for (ChessMove move : moves) { highlights.add(move.getEndPosition()); }
+        board.draw(game.getBoard(), color != ChessGame.TeamColor.BLACK, highlights);
+        return "";
     }
 }
