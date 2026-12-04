@@ -51,6 +51,7 @@ public class Server {
 
             GameplayHandler gameplay = new GameplayHandler(new GameplayService(authDAO, gameDAO));
             javalin.ws("/ws", ws -> {
+                ws.onConnect(ctx -> ctx.enableAutomaticPings()); // so it doesn't close while testing
                 ws.onMessage(gameplay::message);
                 ws.onClose(ctx -> gameplay.disconnect(ctx.session));
                 ws.onError(ctx -> gameplay.disconnect(ctx.session));
