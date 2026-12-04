@@ -73,7 +73,7 @@ public class GameplayClient implements NotificationHandler {
     }
 
     public String help() {
-        return "Gameplay commands: help, redraw, highlight square, move from to, resign, leave, quit";
+        return "Gameplay commands: help, redraw, highlight square, move from to (opt promotion), resign, leave, quit";
     }
 
     private String leave(String... params) {
@@ -92,11 +92,18 @@ public class GameplayClient implements NotificationHandler {
 
     private synchronized String move(String... params) {
         if (color == null) { return "Observers cannot move"; }
-        if (params.length != 2) { return "Expected: move from to"; }
+        if (params.length < 2 || params.length > 3) { return "Expected: move from to (opt promotion)"; }
         if (game == null) { return "Board is still loading. Try again in a moment"; }
         ChessPosition from = position(params[0]);
         ChessPosition to = position(params[1]);
-        connection.send(new MakeMoveCommand(authToken, gameID, new ChessMove(from, to, null)));
+        ChessPiece.PieceType promotion = null;
+        if (params.length == 3) { promotion = promotion(params[2]); }
+        ChessPiece piece = game.getBoard().getPiece(from);
+        if (piece != null && piece.getPieceType() == ChessPiece.PieceType.PAWN
+                && (to.getRow() == 1 || to.getRow() == 8) && promotion == null) {
+            return "Choose promotion: move " + params[0] + " " + params[1] + " QUEEN, ROOK, BISHOP, or KNIGHT";
+        }
+        connection.send(new MakeMoveCommand(authToken, gameID, new ChessMove(from, to, promotion)));
         return "Move requested";
     }
 
@@ -130,5 +137,13 @@ public class GameplayClient implements NotificationHandler {
         for (ChessMove move : moves) { highlights.add(move.getEndPosition()); }
         board.draw(game.getBoard(), color != ChessGame.TeamColor.BLACK, highlights);
         return "";
+    }
+
+    private ChessPiece.PieceType promotion(String text) {
+        if (text.equalsIgnoreCase("QUEEN")) { return ChessPiece.PieceType.QUEEN; }
+        if (text.equalsIgnoreCase("ROOK")) { return ChessPiece.PieceType.ROOK; }
+        if (text.equalsIgnoreCase("BISHOP")) { return ChessPiece.PieceType.BISHOP; }
+        if (text.equalsIgnoreCase("KNIGHT")) { return ChessPiece.PieceType.KNIGHT; }
+        throw new IllegalArgumentException("Choose QUEEN, ROOK, BISHOP or KNIGHT");
     }
 }
