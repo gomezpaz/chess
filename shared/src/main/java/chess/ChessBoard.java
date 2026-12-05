@@ -11,7 +11,7 @@ import java.util.Collection;
  */
 public class ChessBoard {
 
-    ChessPiece[][] squares = new ChessPiece[8][8];
+    final ChessPiece[][] squares = new ChessPiece[8][8];
 
     public ChessBoard() {
     }
@@ -132,24 +132,24 @@ public class ChessBoard {
 
     @Override
     public String toString() {
-        String s = "";
+        StringBuilder s = new StringBuilder();
         for (int i = 7; i >= 0; i--) {
-            s += "\n";
+            s.append("\n");
             for (int j = 0; j < 8; j++) {
-                s += "|";
+                s.append("|");
                 ChessPiece piece = squares[i][j];
                 if (piece ==  null) {
-                    s += " ";
+                    s.append(" ");
                 } else {
                     if (piece.getTeamColor() == ChessGame.TeamColor.WHITE) {
-                        s += piece.toString().charAt(0);
+                        s.append(piece.toString().charAt(0));
                     } else {
-                        s += piece.toString().toLowerCase().charAt(0);
+                        s.append(piece.toString().toLowerCase().charAt(0));
                     }
                 }
             }
         }
-        return s;
+        return s.toString();
     }
 
 

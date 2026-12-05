@@ -143,15 +143,15 @@ public class ChessGame {
      * @return True if the specified team is in checkmate
      */
     public boolean isInCheckmate(TeamColor teamColor) {
-        return isInCheck(teamColor) && !hasLegalMove(teamColor);
+        return isInCheck(teamColor) && hasIllegalMove(teamColor);
     }
 
-    private boolean hasLegalMove(TeamColor teamColor) {
+    private boolean hasIllegalMove(TeamColor teamColor) {
         for (ChessPosition position : board.getPositions(teamColor)) {
             Collection<ChessMove> moves = validMoves(position);
-            if (moves != null && !moves.isEmpty()) { return true; }
+            if (moves != null && !moves.isEmpty()) { return false; }
         }
-        return false;
+        return true;
     }
 
     public boolean isGameOver() { return gameOver; }
@@ -167,7 +167,7 @@ public class ChessGame {
      * @return True if the specified team is in stalemate, otherwise false
      */
     public boolean isInStalemate(TeamColor teamColor) {
-        return !isInCheck(teamColor) && !hasLegalMove(teamColor);
+        return !isInCheck(teamColor) && hasIllegalMove(teamColor);
     }
 
     /**

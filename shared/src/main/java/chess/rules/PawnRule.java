@@ -30,7 +30,7 @@ public class PawnRule implements BaseMovementRule {
 
         // Move vertically
         ChessPosition nextVerticalPosition = new ChessPosition(nextRow, col);
-        if (!nextVerticalPosition.isOccupied(board)) {
+        if (nextVerticalPosition.isNotOccupied(board)) {
             if (nextRow == 1 || nextRow == 8) {
                 // If end of the board, can pick a promotion piece
                 for (ChessPiece.PieceType promotionPiece : promotionPieces) {
@@ -42,7 +42,7 @@ public class PawnRule implements BaseMovementRule {
 
             // If initial move, can also move two vertically
             ChessPosition nextNextVerticalPosition = new ChessPosition(row + 2 * direction, col);
-            if (isInitialMove && !nextNextVerticalPosition.isOccupied(board)) {
+            if (isInitialMove && nextNextVerticalPosition.isNotOccupied(board)) {
                 moves.add(new ChessMove(myPosition, nextNextVerticalPosition, null));
             }
         }

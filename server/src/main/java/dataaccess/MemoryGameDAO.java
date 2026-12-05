@@ -13,7 +13,7 @@ public class MemoryGameDAO implements GameDAO {
     final private HashMap<Integer, GameData> games = new HashMap<>();
 
     @Override
-    public int createGame(String gameName) throws DataAccessException {
+    public int createGame(String gameName) {
         final int id = nextId++;
         games.put(id, new GameData(id, null, null, gameName, new ChessGame()));
         return id;

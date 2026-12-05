@@ -29,7 +29,7 @@ public class UserServiceTest {
 
     @Test
     @DisplayName("Register Missed A Field")
-    public void registerMissedAField() throws DataAccessException {
+    public void registerMissedAField() {
         Assertions.assertThrows(BadRequestException.class, () -> userService.register(
                 new RegisterRequest("u", null, "e")
         ));
@@ -57,7 +57,7 @@ public class UserServiceTest {
 
     @Test
     @DisplayName("Login Unsuccessful")
-    public void loginUnsuccessful() throws DataAccessException {
+    public void loginUnsuccessful() {
         Assertions.assertThrows(UnauthorizedException.class, () -> userService.login(
                 new LoginRequest("santi","p")
         ));
@@ -66,7 +66,7 @@ public class UserServiceTest {
     @Test
     @DisplayName("Bad Password Login")
     public void badPasswordLogin() throws DataAccessException {
-        RegisterResult registerResult = userService.register(new RegisterRequest("u","p","e"));
+        userService.register(new RegisterRequest("u","p","e"));
         Assertions.assertThrows(UnauthorizedException.class, () -> userService.login(
                 new LoginRequest("u","another password")
         ));

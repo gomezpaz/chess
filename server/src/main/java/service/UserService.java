@@ -24,9 +24,9 @@ public class UserService {
     }
 
     public RegisterResult register(RegisterRequest req) throws DataAccessException {
-        if (req == null) { throw new BadRequestException("bad request"); }
-        if (isBlank(req.username()) || isBlank(req.password()) || isBlank(req.email())) { throw new BadRequestException("bad request"); }
-        if (userDAO.getUser(req.username()) != null) { throw new AlreadyTakenException("already taken"); }
+        if (req == null) { throw new BadRequestException(); }
+        if (isBlank(req.username()) || isBlank(req.password()) || isBlank(req.email())) { throw new BadRequestException(); }
+        if (userDAO.getUser(req.username()) != null) { throw new AlreadyTakenException(); }
 
         // Create hash
         String hash = BCrypt.hashpw(req.password(), BCrypt.gensalt());
@@ -38,12 +38,12 @@ public class UserService {
     }
 
     public LoginResult login(LoginRequest req) throws DataAccessException {
-        if (req == null) { throw new BadRequestException("bad request"); }
-        if (isBlank(req.username()) || isBlank(req.password())) { throw new BadRequestException("bad request"); }
+        if (req == null) { throw new BadRequestException(); }
+        if (isBlank(req.username()) || isBlank(req.password())) { throw new BadRequestException(); }
         UserData user = userDAO.getUser(req.username());
-        if (user == null) { throw new UnauthorizedException("unauthorized"); }
+        if (user == null) { throw new UnauthorizedException(); }
         // check password
-        if (!BCrypt.checkpw(req.password(), user.password())) { throw new UnauthorizedException("unauthorized"); }
+        if (!BCrypt.checkpw(req.password(), user.password())) { throw new UnauthorizedException(); }
 
         String token = generateToken();
         authDAO.createAuth(new AuthData(token, req.username()));

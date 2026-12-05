@@ -7,22 +7,22 @@ public class MemoryAuthDAO implements AuthDAO {
 
     final private HashMap<String, AuthData> auths = new HashMap<>();
     @Override
-    public void createAuth(AuthData auth) throws DataAccessException {
+    public void createAuth(AuthData auth) {
         auths.put(auth.authToken(), auth);
     }
 
     @Override
-    public AuthData getAuth(String authToken) throws DataAccessException {
+    public AuthData getAuth(String authToken) {
         return auths.get(authToken);
     }
 
     @Override
-    public void deleteAuth(String authToken) throws DataAccessException {
+    public void deleteAuth(String authToken) {
         auths.remove(authToken);
     }
 
     @Override
-    public void clearAuths() throws DataAccessException {
+    public void clearAuths() {
         auths.clear();
     }
 }

@@ -17,7 +17,7 @@ public class GameHandler {
     public void createGame(Context ctx) throws DataAccessException {
         CreateGameRequest body = serializer.fromJson(ctx.body(), CreateGameRequest.class);
         if (body == null) {
-            throw new BadRequestException("bad request");
+            throw new BadRequestException();
         }
         CreateGameRequest req = new CreateGameRequest(ctx.header("authorization"), body.gameName());
         CreateGameResult result = gameService.createGame(req);
@@ -36,7 +36,7 @@ public class GameHandler {
     public void joinGame(Context ctx) throws DataAccessException {
         JoinGameRequest body = serializer.fromJson(ctx.body(), JoinGameRequest.class);
         if (body == null) {
-            throw new BadRequestException("bad request");
+            throw new BadRequestException();
         }
         JoinGameRequest req = new JoinGameRequest(
                 ctx.header("authorization"),

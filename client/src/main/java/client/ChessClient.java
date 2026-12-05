@@ -15,7 +15,7 @@ public class ChessClient {
     private final int port;
     private GameplayClient gameplay;
     private String username;
-    private State state = State.SIGNEDOUT;
+    private State state = State.SIGNED_OUT;
     private String authToken;
     private List<GameData> games = new ArrayList<>();
 
@@ -56,12 +56,12 @@ public class ChessClient {
         if (state == State.PLAYING) {
             String result = gameplay.eval(cmd, params);
             if (gameplay.hasLeft()) {
-                state = State.SIGNEDIN;
+                state = State.SIGNED;
                 games.clear();
             }
             return result;
         }
-        if (state == State.SIGNEDOUT) {
+        if (state == State.SIGNED_OUT) {
             return switch (cmd) {
                 case "help" -> params.length == 0 ? help() : "Expected: help";
                 case "quit" -> params.length == 0 ? "quit" : "Expected: quit";
@@ -86,7 +86,7 @@ public class ChessClient {
         AuthData auth = server.register(params[0], params[1], params[2]);
         authToken = auth.authToken();
         username = auth.username();
-        state = State.SIGNEDIN;
+        state = State.SIGNED;
         return "Registered as " + auth.username();
     }
 
@@ -95,7 +95,7 @@ public class ChessClient {
         AuthData auth = server.login(params[0], params[1]);
         authToken = auth.authToken();
         username = auth.username();
-        state = State.SIGNEDIN;
+        state = State.SIGNED;
         return "Logged in as " + auth.username();
     }
 
@@ -103,7 +103,7 @@ public class ChessClient {
         if (params.length != 0) { return "Expected: logout"; }
         server.logout(authToken);
         authToken = null;
-        state = State.SIGNEDOUT;
+        state = State.SIGNED_OUT;
         games.clear();
         return "Logged out";
     }
@@ -180,7 +180,7 @@ public class ChessClient {
 
     public String help() {
         if (state == State.PLAYING) { return gameplay.help(); }
-        if (state == State.SIGNEDOUT) {
+        if (state == State.SIGNED_OUT) {
             return """
                     Available commands:
                     help

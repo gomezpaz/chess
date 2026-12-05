@@ -66,8 +66,7 @@ function send(path, params, method) {
 function displayRequest(method, endpoint, request) {
   document.getElementById('method').value = method;
   document.getElementById('handleBox').value = endpoint;
-  const body = request ? JSON.stringify(request, null, 2) : '';
-  document.getElementById('requestBox').value = body;
+  document.getElementById('requestBox').value = request ? JSON.stringify(request, null, 2) : '';
   scrollToId('execute');
 }
 
@@ -112,7 +111,7 @@ let lastMove = {
 };
 let socket;
 
-function socketOpen(event) {
+function socketOpen() {
   displayMessage('Websocket connection opened');
 }
 
@@ -124,11 +123,11 @@ function socketMessage(event) {
   }
 }
 
-function socketError(event) {
+function socketError() {
   displayMessage("Websocket error occurred"); //I couldn't read anything of note from the event
 }
 
-function socketClose(event) {
+function socketClose() {
   displayMessage("Websocket connection closed")
 }
 
@@ -149,14 +148,13 @@ function sendWs() {
   socket.send(data);
 
   try {
-    const dataObj = JSON.parse(data);
     gameID = data.gameID || gameID;
     lastMove = data.move || lastMove;
   } catch (ignored) {}
 }
 
 function closeWs() {
-  if(socket && socket.readyState == 1) {
+  if(socket && socket.readyState === 1) {
     socket.close();
   }
   document.getElementById('websocketConnectBox').style.removeProperty("display");
@@ -167,8 +165,7 @@ function closeWs() {
 
 function displayCommand(commandType, extra) {
   const command = {commandType: commandType, authToken: authToken, gameID: gameID, ...extra}
-  const json = JSON.stringify(command, null, 2);
-  document.getElementById('commandBox').value = json;
+  document.getElementById('commandBox').value = JSON.stringify(command, null, 2);
   scrollToId('sendWs');
 }
 

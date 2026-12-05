@@ -13,9 +13,9 @@ public class AuthService {
     }
 
     public AuthData verifyAuth(String token) throws DataAccessException {
-        if (token == null) { throw new UnauthorizedException("unauthorized"); }
+        if (token == null) { throw new UnauthorizedException(); }
         AuthData auth = authDAO.getAuth(token);
-        if (auth == null) { throw new UnauthorizedException("unauthorized"); }
+        if (auth == null) { throw new UnauthorizedException(); }
         return auth;
     }
 }

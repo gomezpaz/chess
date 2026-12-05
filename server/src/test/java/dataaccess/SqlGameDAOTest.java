@@ -22,7 +22,6 @@ public class SqlGameDAOTest {
     @DisplayName("Game Creation Successful")
     public void gameCreationSuccessful() throws DataAccessException {
         int id = gameDAO.createGame("game name");
-        Assertions.assertNotNull(id);
         Assertions.assertTrue(id != 0);
     }
 

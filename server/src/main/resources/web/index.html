@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <title>CS 240 Chess Server</title>
 
-    <link rel="icon" href="/favicon.ico" type="image/x-icon"/>
     <link rel="stylesheet" href="index.css"/>
     <script defer src="index.js"></script>
 </head>
@@ -120,7 +119,7 @@
 </div>
 <div id="responseBox" class="box">
     <h3>HTTP Response</h3>
-    <pre id="response" readonly></pre>
+    <pre id="response"></pre>
 </div>
 <h2>Websocket</h2>
 <p>This section is only applicable during phase 6. Use this to test the websocket functionality of your server</p>
@@ -165,7 +164,7 @@
                 <div class="command">LEAVE</div>
             </td>
             <td>
-                <span class="description">Leave game</span> Tells the server you are leaving the game so it will stop
+                <span class="description">Leave game</span> Tells the server you are leaving the game, so it will stop
                 sending you notifications. Requires gameID and authToken.
             </td>
         </tr>

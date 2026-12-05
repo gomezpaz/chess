@@ -4,6 +4,7 @@ import com.google.gson.Gson;
 import dataaccess.*;
 import dataaccess.sql.*;
 import io.javalin.*;
+import io.javalin.websocket.WsContext;
 import service.*;
 import io.javalin.http.Context;
 import service.exceptions.AlreadyTakenException;
@@ -51,7 +52,7 @@ public class Server {
 
             GameplayHandler gameplay = new GameplayHandler(new GameplayService(authDAO, gameDAO));
             javalin.ws("/ws", ws -> {
-                ws.onConnect(ctx -> ctx.enableAutomaticPings()); // so it doesn't close while testing
+                ws.onConnect(WsContext::enableAutomaticPings);
                 ws.onMessage(gameplay::message);
                 ws.onClose(ctx -> gameplay.disconnect(ctx.session));
                 ws.onError(ctx -> gameplay.disconnect(ctx.session));

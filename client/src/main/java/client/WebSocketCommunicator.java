@@ -25,12 +25,7 @@ public class WebSocketCommunicator extends Endpoint {
 
     @Override
     public void onOpen(Session session, EndpointConfig config) {
-        session.addMessageHandler(new MessageHandler.Whole<String>() {
-            @Override
-            public void onMessage(String message) {
-                receive(message);
-            }
-        });
+        session.addMessageHandler((MessageHandler.Whole<String>) this::receive);
     }
 
     private void receive(String json) {

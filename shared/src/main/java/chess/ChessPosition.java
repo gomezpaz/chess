@@ -64,11 +64,11 @@ public class ChessPosition {
 
     /**
      *
-     * @return true if the position is occupied
+     * @return true if the position is not occupied
      */
-    public boolean isOccupied(ChessBoard board) {
+    public boolean isNotOccupied(ChessBoard board) {
         ChessPiece piece = board.getPiece(this);
-        return piece != null;
+        return piece == null;
     }
 
     @Override
